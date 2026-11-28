@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TAC TAC TAC - Le Disjoncteur de Pensées</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #0f172a;
+    --accent: #2563eb;
+    --red: #dc2626;
+    --orange: #d97706;
+    --green: #059669;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { margin: 0; padding: 0; background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
+  
+  header { background: var(--primary); color: #fff; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+  header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.5px; }
+  header p { margin: 4px 0 0; font-size: 0.8rem; color: #cbd5e1; }
+
+  nav { display: flex; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 68px; z-index: 99; }
+  nav button { flex: 1; padding: 12px 4px; border: none; background: none; font-weight: 600; font-size: 0.85rem; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
+  nav button.active { color: var(--primary); border-bottom-color: var(--primary); background: #f8fafc; }
+
+  .container { max-width: 650px; margin: 0 auto; padding: 16px; }
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
+  h2 { margin-top: 0; font-size: 1.15rem; color: var(--primary); }
+  h3 { margin: 0 0 8px; font-size: 1rem; }
+
+  .level-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+  .btn-level { display: flex; align-items: center; text-align: left; padding: 16px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.06); transition: transform 0.1s; width: 100%; }
+  .btn-level:active { transform: scale(0.98); }
+  .btn-level .badge { font-size: 1.3rem; font-weight: 800; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; margin-right: 14px; flex-shrink: 0; }
+  
+  .lvl-1 { border-color: #fecaca; background: #fef2f2; }
+  .lvl-1 .badge { background: var(--red); }
+  .lvl-2 { border-color: #fde68a; background: #fffbeb; }
+  .lvl-2 .badge { background: var(--orange); }
+  .lvl-3 { border-color: #a7f3d0; background: #ecfdf5; }
+  .lvl-3 .badge { background: var(--green); }
+
+  .matrix-box { border: 2px solid var(--primary); border-radius: 10px; padding: 14px; margin-bottom: 16px; background: #fff; }
+  .matrix-title { font-weight: 800; font-size: 0.95rem; text-transform: uppercase; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .matrix-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
+  
+  textarea, input[type="text"], input[type="number"] {
+    width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.95rem; color: var(--text); background: #f8fafc; resize: vertical;
+  }
+  textarea:focus, input:focus { outline: none; border-color: var(--accent); background: #fff; }
+  ::placeholder { color: #94a3b8; font-style: italic; font-size: 0.88rem; }
+
+  .bloc-card { border-left: 5px solid #ccc; padding-left: 12px; margin-bottom: 16px; }
+  .bloc-a { border-left-color: #ef4444; }
+  .bloc-b { border-left-color: #3b82f6; }
+  .bloc-c { border-left-color: #f59e0b; }
+
+  .pct-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .pct-row input { width: 80px; text-align: center; font-weight: bold; }
+  .pct-total { text-align: right; font-weight: 700; font-size: 0.9rem; margin-bottom: 12px; padding: 8px; border-radius: 6px; background: #f1f5f9; }
+  .pct-ok { color: var(--green); background: #ecfdf5; }
+  .pct-warn { color: var(--orange); background: #fffbeb; }
+
+  .security-box { border: 3px solid var(--primary); background: #f8fafc; }
+  .verrou-box { border: 2px solid var(--green); background: #f0fdf4; }
+
+  .btn-action { width: 100%; padding: 15px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  .btn-cloture { background: var(--green); color: #fff; font-size: 1.05rem; box-shadow: 0 3px 8px rgba(5, 150, 105, 0.3); }
+  .btn-save { background: var(--primary); color: #fff; }
+  .btn-reset { background: #fee2e2; color: var(--red); border: 1px solid #fca5a5; margin-top: 16px; }
+  .btn-small { padding: 8px 12px; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
+
+  /* Carte de conclusion automatique (Bilan & Sas de sortie) */
+  .conclusion-card {
+    display: none;
+    border: 3px solid var(--primary);
+    border-radius: 14px;
+    padding: 20px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+    animation: fadeIn 0.3s ease;
+  }
+  .conclusion-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    color: #fff;
+  }
+  .conclusion-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin: 0 0 10px;
+    color: var(--primary);
+  }
+  .conclusion-text {
+    font-size: 0.96rem;
+    margin: 0 0 14px;
+    color: var(--text);
+  }
+  .dominant-highlight {
+    background: #f1f5f9;
+    border-left: 4px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+  }
+  .loop-check {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    margin-top: 14px;
+  }
+  .loop-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .loop-btns button {
+    flex: 1;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    font-size: 0.9rem;
+  }
+  .btn-done { background: var(--primary); color: #fff; }
+  .btn-loop { background: #e2e8f0; color: var(--text); }
+
+  .archive-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; background: #fff; }
+  .archive-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.82rem; color: var(--muted); }
+  .tag { padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 0.75rem; color: #fff; }
+  .tag-1 { background: var(--red); }
+  .tag-2 { background: var(--orange); }
+  .tag-3 { background: var(--green); }
+  .archive-preview { font-weight: 600; font-size: 0.95rem; margin-bottom: 8px; }
+  .archive-details { display: none; font-size: 0.88rem; border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 8px; }
+  .archive-details p { margin: 6px 0; }
+
+  .footer-copy { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ DISJONCTEUR TAC TAC TAC</h1>
+  <p>Méthode de Sabine Finger — Revenir au calme plat</p>
+</header>
+
+<nav>
+  <button type="button" id="tab-guide" class="active" onclick="showTab('guide')">📖 Mode d'emploi</button>
+  <button type="button" id="tab-outil" onclick="showTab('outil')">🎛️ Disjoncteur</button>
+  <button type="button" id="tab-archives" onclick="showTab('archives')">🗂️ Archives (<span id="arch-count">0</span>/10)</button>
+</nav>
+
+<div class="container">
+
+  <div id="sec-guide" class="section active">
+    <div class="card">
+      <h2>Pourquoi utiliser le Disjoncteur ?</h2>
+      <p>Lorsque l’angoisse monte ou qu’un choix difficile bloque l’esprit, les pensées saturent instantanément l'espace mental. C’est l’instant critique du <strong>« coup de sang »</strong>.</p>
+      <p>Appeler son entourage pour demander avis ne fait souvent qu'alimenter la panique. L'esprit n'a pas besoin de fuir le problème : <strong>il a besoin de sécurité par des faits mesurables et précis</strong>.</p>
+      <p>La méthode <strong>TAC TAC TAC</strong> force l'esprit à fragmenter la panique globale en blocs de pourcentages nets pour isoler la peur unique, la quantifier, et réaliser qu'elle est <strong>gérable dans le présent</strong>.</p>
+    </div>
+
+    <div class="card">
+      <h2>Mode d'emploi de l'application</h2>
+      <p><strong>1. Choisissez votre degré d'urgence</strong> (ci-dessous ou dans l'onglet <em>Disjoncteur</em>) :</p>
+      <ul style="padding-left: 18px; font-size: 0.92rem;">
+        <li><strong>Niveau 1 (Stress Max / Panique) :</strong> Coup de sang, peur intense, attaque ou courrier angoissant.</li>
+        <li><strong>Niveau 2 (Débordement / Trop-plein) :</strong> Emballement des projets, mille envies en même temps.</li>
+        <li><strong>Niveau 3 (Arbitrage / Décision simple) :</strong> Choix du quotidien, hésitation ou plaisir à s'accorder.</li>
+      </ul>
+      <p><strong>2. Remplissez les boîtes étape par étape :</strong></p>
+      <ul style="padding-left: 18px; font-size: 0.92rem;">
+        <li><strong>Le Bloc Saturé (100 %) :</strong> Jetez en vrac ce qui vous étouffe pour le contenir.</li>
+        <li><strong>Le Tranchage Factuel (Blocs A, B, C) :</strong> Découpez le tas en trois tiroirs étanches avec un pourcentage à l'instinct.</li>
+        <li><strong>Le Cadre de Sécurité :</strong> (Uniquement en Niveau 1) Notez une preuve matérielle validée par la réalité.</li>
+        <li><strong>Le Verrou & le Verdict de Clôture :</strong> Appuyez sur <em>Entrée</em> ou sur le bouton de clôture pour recevoir votre verdict de sortie et couper la boucle mentale.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Démarrer maintenant</h2>
+      <p style="font-size: 0.9rem; color: var(--muted);">Quel est votre état à l'instant T ?</p>
+      <div class="level-grid">
+        <button type="button" class="btn-level lvl-1" onclick="selectLevel(1)">
+          <div class="badge">1</div>
+          <div>
+            <strong>STRESS MAX / PANIQUE</strong><br>
+            <small>Coup de sang, urgence, peur intense (« Mon Dieu, qu'est-ce que je vais faire ? »)</small>
+          </div>
+        </button>
+        <button type="button" class="btn-level lvl-2" onclick="selectLevel(2)">
+          <div class="badge">2</div>
+          <div>
+            <strong>DÉBORDEMENT / TROP-PLEIN</strong><br>
+            <small>Tout s'enflamme, plein d'idées ou de chantiers en même temps, besoin de trier.</small>
+          </div>
+        </button>
+        <button type="button" class="btn-level lvl-3" onclick="selectLevel(3)">
+          <div class="badge">3</div>
+          <div>
+            <strong>DÉCISION SIMPLE / ARBITRAGE</strong><br>
+            <small>Choix quotidien, hésitation budget/plaisir, besoin de trancher sereinement.</small>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sec-outil" class="section">
+    <div class="card" style="padding: 12px;">
+      <div style="font-size: 0.8rem; font-weight: 700; margin-bottom: 8px; color: var(--muted);">NIVEAU D'URGENCE SÉLECTIONNÉ :</div>
+      <div style="display: flex; gap: 6px;">
+        <button type="button" id="btn-sel-1" class="btn-small" style="flex:1; font-weight:bold;" onclick="selectLevel(1)">1. Panique</button>
+        <button type="button" id="btn-sel-2" class="btn-small" style="flex:1; font-weight:bold;" onclick="selectLevel(2)">2. Débordé</button>
+        <button type="button" id="btn-sel-3" class="btn-small" style="flex:1; font-weight:bold;" onclick="selectLevel(3)">3. Choix simple</button>
+      </div>
+    </div>
+
+    <div class="matrix-box">
+      <div class="matrix-title">⬛ 1. LE TAS SATURÉ (100 %) — CADRE DE CONFINEMENT</div>
+      <div class="matrix-sub">Jetez ici en vrac ce qui vous étouffe à l'instant T. Règle stricte : on contient le problème ici.</div>
+      <textarea id="input-tas" rows="3" placeholder=""></textarea>
+    </div>
+
+    <div class="matrix-box">
+      <div class="matrix-title">✂️ 2. LE TRANCHAGE FACTUEL (BLOCS A, B, C)</div>
+      <div class="matrix-sub">Éclatez ce tas en trois compartiments étanches en attribuant un pourcentage à l'instinct.</div>
+
+      <div id="pct-indicator" class="pct-total pct-warn">Total actuel : 0 % (objectif : 100 %)</div>
+
+      <div class="bloc-card bloc-a">
+        <h3 id="title-a" style="color:#dc2626;">🟥 BLOC A</h3>
+        <div id="desc-a" class="matrix-sub"></div>
+        <div class="pct-row">
+          <label>Poids :</label>
+          <input type="number" id="pct-a" min="0" max="100" placeholder="50" oninput="updatePct()"> <strong>%</strong>
+        </div>
+        <textarea id="input-a" rows="3" placeholder=""></textarea>
+      </div>
+
+      <div class="bloc-card bloc-b">
+        <h3 id="title-b" style="color:#2563eb;">🟦 BLOC B</h3>
+        <div id="desc-b" class="matrix-sub"></div>
+        <div class="pct-row">
+          <label>Poids :</label>
+          <input type="number" id="pct-b" min="0" max="100" placeholder="30" oninput="updatePct()"> <strong>%</strong>
+        </div>
+        <textarea id="input-b" rows="3" placeholder=""></textarea>
+      </div>
+
+      <div class="bloc-card bloc-c">
+        <h3 id="title-c" style="color:#d97706;">🟨 BLOC C</h3>
+        <div id="desc-c" class="matrix-sub"></div>
+        <div class="pct-row">
+          <label>Poids :</label>
+          <input type="number" id="pct-c" min="0" max="100" placeholder="20" oninput="updatePct()"> <strong>%</strong>
+        </div>
+        <textarea id="input-c" rows="3" placeholder=""></textarea>
+      </div>
+    </div>
+
+    <div id="box-security" class="matrix-box security-box">
+      <div class="matrix-title">🛡️ 3. LE CADRE DE SÉCURITÉ</div>
+      <div id="desc-security" class="matrix-sub">Inscrivez une preuve matérielle ou une victoire déjà validée par la réalité, détruisant la terreur d'avoir mal agi.</div>
+      <textarea id="input-security" rows="2" placeholder=""></textarea>
+    </div>
+    <div id="box-security-skip" class="card" style="display:none; background:#f8fafc; font-size:0.88rem; color:var(--muted);">
+      <strong>🛡️ Cadre de Sécurité :</strong> Non nécessaire pour ce niveau (projet positif ou choix simple — la limite est le cadre 😉).
+    </div>
+
+    <div class="matrix-box verrou-box">
+      <div class="matrix-title" style="color:var(--green);">🔒 4. LE VERROU DE SOUVERAINETÉ (FIN DE CRISE)</div>
+      <div class="matrix-sub">Écrivez votre phrase de clôture puis appuyez sur <strong>Entrée</strong> (ou cliquez sur le bouton vert ci-dessous) pour déclencher le verdict final.</div>
+      <textarea id="input-verrou" rows="2" placeholder="" onkeydown="checkEnterVerrou(event)"></textarea>
+    </div>
+
+    <!-- Bouton de déclenchement de la finalité -->
+    <button type="button" class="btn-action btn-cloture" onclick="triggerConclusion()">⚡ CLÔTURER ET OBTENIR MON VERDICT DE SORTIE</button>
+
+    <!-- BOÎTE DE CONCLUSION AUTOMATIQUE (SAS DE DÉCOMPRESSION) -->
+    <div id="conclusion-box" class="conclusion-card">
+      <div id="conc-badge" class="conclusion-badge">VERDICT FINAL</div>
+      <h3 id="conc-title" class="conclusion-title"></h3>
+      <p id="conc-text" class="conclusion-text"></p>
+      <div id="conc-dominant" class="dominant-highlight"></div>
+
+      <div class="loop-check">
+        <strong>🔄 Contrôle anti-boucle mentale :</strong><br>
+        <span style="font-size:0.88rem; color:var(--muted);">Le disjoncteur a coupé le courant. Avez-vous une autre pensée qui tourne en boucle, ou est-ce terminé pour maintenant ?</span>
+        <div class="loop-btns">
+          <button type="button" class="btn-done" onclick="saveEntry()">✅ C'est bon, j'archive et je me pose</button>
+          <button type="button" class="btn-loop" onclick="newLoop()">🔁 J'ai une autre demande à traiter</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-action btn-save" onclick="saveEntry()">💾 Archiver directement (Max 10 / 30 jours)</button>
+    <button type="button" class="btn-action btn-reset" onclick="clearForm()">🧹 Vider les cases actuelles</button>
+  </div>
+
+  <div id="sec-archives" class="section">
+    <div class="card">
+      <h2>Mes Archives Sécurisées</h2>
+      <p style="font-size: 0.85rem; color: var(--muted);">
+        Pour préserver votre mémoire et votre confidentialité, l'application conserve uniquement les <strong>10 derniers exemples</strong> et les supprime automatiquement après <strong>1 mois (30 jours)</strong>.
+      </p>
+      <div id="archives-list"></div>
+      <button type="button" class="btn-action btn-reset" onclick="hardReset()">⚠️ RESET TOTAL : Effacer toutes les archives maintenant</button>
+    </div>
+  </div>
+
+  <div class="footer-copy">
+    © 2026 Sabine Finger — « Et un jour je me suis réveillée » (Outil 15)
+  </div>
+</div>
+
+<script>
+  var currentLevel = 1;
+  var STORAGE_KEY = 'tactactac_archives_v1';
+  var MAX_ITEMS = 10;
+  var MAX_DAYS = 30;
+
+  var templates = {
+    1: {
+      tas: "Ex : Un recommandé arrive, mon corps se fige, j'ai peur pour mes animaux ou de revivre les injustices du passé...",
+      titleA: "🟥 BLOC A — La mémoire du passé",
+      descA: "Ce que mon passé projette (l'ancienne alarme ou la peur imaginaire du pire).",
+      phA: "Ex : C'est mon corps qui rallume une ancienne alarme. Réalité : Le passé est terminé, la situation est sous contrôle.",
+      titleB: "🟦 BLOC B — Le fait présent",
+      descB: "La réalité logistique, la procédure administrative ou ce sur quoi j'ai une prise concrète aujourd'hui.",
+      phB: "Ex : C'est une réponse à mes propres démarches. Réalité : Je ne suis plus la proie, c'est moi qui demande des comptes.",
+      titleC: "🟨 BLOC C — L'enrobage / L'attente",
+      descC: "La culpabilité induite par l'autre, la mauvaise foi ou la spéculation mentale qui tourne à vide.",
+      phC: "Ex : Tant que le papier n'est pas sur mon bureau, l'information n'existe pas. Je refuse de souffrir pour un texte non lu.",
+      phSec: "Ex : Mes pièces à conviction sont inattaquables, mes recours sont acceptés, mes animaux sont au chaud.",
+      phVerrou: "Ex : Le courrier prendra le temps qu'il faut. Je sors du tribunal mental. FIN."
+    },
+    2: {
+      tas: "Ex : Je veux lancer dix chantiers d'un coup, trier tous mes outils en même temps, tout s'enflamme dans ma tête...",
+      titleA: "🟥 BLOC A — L'élan présent (Action concrète)",
+      descA: "L'action concrète sur laquelle j'ai une prise directe aujourd'hui.",
+      phA: "Ex : Mon projet prioritaire du jour (ex : mon livre et mes pages imprimées).",
+      titleB: "🟦 BLOC B — Le futur (Idées secondaires)",
+      descB: "Les idées d'extensions ou les chantiers secondaires qui peuvent attendre.",
+      phB: "Ex : Ce sont de bonnes idées, elles sont notées en sécurité dans mon carnet et attendront leur tour.",
+      titleC: "🟨 BLOC C — Le piège du « tout de suite »",
+      descC: "L'impulsion qui murmure qu'il faut tout mener de front au risque de s'épuiser ou procrastiner.",
+      phC: "Ex : Vouloir tout faire en même temps m'empêche d'avancer sur l'essentiel.",
+      phSec: "",
+      phVerrou: "Ex : Une chose après l'autre. Je refuse de laisser le futur cannibaliser la paix de mon présent. Mon esprit est stable. FIN."
+    },
+    3: {
+      tas: "Ex : Mon cerveau sature entre le stress d'une dépense imprévue et l'envie de m'offrir un plaisir tout de suite...",
+      titleA: "🟥 BLOC A — L'élan / L'épanouissement",
+      descA: "Mon envie légitime, mon besoin de réconfort ou de célébration.",
+      phA: "Ex : L'argent est là. Après mes efforts, ce moment n'est pas un caprice mais un réconfort légitime.",
+      titleB: "🟦 BLOC B — L'auto-punition / La culpabilité",
+      descB: "La culpabilité budgétaire ou mentale qui ne règle pas le problème de fond.",
+      phB: "Ex : Me priver aujourd'hui ne changera rien aux contraintes externes et ne réglera pas les factures imprévues.",
+      titleC: "🟨 BLOC C — Le fait présent / Besoin concret",
+      descC: "La réalité physique, mesurable et nécessaire à l'instant T.",
+      phC: "Ex : C'est le milieu de la journée, j'ai faim. C'est une pause concrète et nécessaire.",
+      phSec: "",
+      phVerrou: "Ex : Je m'offre ce moment sans culpabiliser. Le reste ne gâchera pas ma joie. FIN."
+    }
+  };
+
+  function showTab(tabName) {
+    var secs = document.querySelectorAll('.section');
+    for (var i = 0; i < secs.length; i++) {
+      secs[i].classList.remove('active');
+    }
+    var btns = document.querySelectorAll('nav button');
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].classList.remove('active');
+    }
+    document.getElementById('sec-' + tabName).classList.add('active');
+    document.getElementById('tab-' + tabName).classList.add('active');
+    if (tabName === 'archives') renderArchives();
+  }
+
+  function selectLevel(lvl) {
+    currentLevel = lvl;
+    var t = templates[lvl];
+
+    for (var i = 1; i <= 3; i++) {
+      var btn = document.getElementById('btn-sel-' + i);
+      btn.style.background = (i === lvl) ? '#0f172a' : '#fff';
+      btn.style.color = (i === lvl) ? '#fff' : '#1e293b';
+    }
+
+    document.getElementById('input-tas').placeholder = t.tas;
+    document.getElementById('title-a').textContent = t.titleA;
+    document.getElementById('desc-a').textContent = t.descA;
+    document.getElementById('input-a').placeholder = t.phA;
+
+    document.getElementById('title-b').textContent = t.titleB;
+    document.getElementById('desc-b').textContent = t.descB;
+    document.getElementById('input-b').placeholder = t.phB;
+
+    document.getElementById('title-c').textContent = t.titleC;
+    document.getElementById('desc-c').textContent = t.descC;
+    document.getElementById('input-c').placeholder = t.phC;
+
+    document.getElementById('input-verrou').placeholder = t.phVerrou;
+
+    if (lvl === 1) {
+      document.getElementById('box-security').style.display = 'block';
+      document.getElementById('box-security-skip').style.display = 'none';
+      document.getElementById('input-security').placeholder = t.phSec;
+    } else {
+      document.getElementById('box-security').style.display = 'none';
+      document.getElementById('box-security-skip').style.display = 'block';
+    }
+
+    document.getElementById('conclusion-box').style.display = 'none';
+    showTab('outil');
+    window.scrollTo(0, 0);
+  }
+
+  function updatePct() {
+    var a = parseInt(document.getElementById('pct-a').value) || 0;
+    var b = parseInt(document.getElementById('pct-b').value) || 0;
+    var c = parseInt(document.getElementById('pct-c').value) || 0;
+    var total = a + b + c;
+    var ind = document.getElementById('pct-indicator');
+    ind.textContent = 'Total actuel : ' + total + ' % (objectif : 100 %)';
+    if (total === 100) {
+      ind.className = 'pct-total pct-ok';
+      ind.textContent = '✅ Total parfait : 100 %';
+    } else {
+      ind.className = 'pct-total pct-warn';
+    }
+  }
+
+  function checkEnterVerrou(event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      triggerConclusion();
+    }
+  }
+
+  function triggerConclusion() {
+    var a = parseInt(document.getElementById('pct-a').value) || 0;
+    var b = parseInt(document.getElementById('pct-b').value) || 0;
+    var c = parseInt(document.getElementById('pct-c').value) || 0;
+
+    var textA = document.getElementById('input-a').value.trim();
+    var textB = document.getElementById('input-b').value.trim();
+    var textC = document.getElementById('input-c').value.trim();
+
+    var maxPct = Math.max(a, b, c);
+    var dominantLabel = "";
+    var dominantText = "";
+
+    if (maxPct > 0) {
+      if (maxPct === a) {
+        dominantLabel = "Bloc A (" + a + " %)";
+        dominantText = textA || "La mémoire / L'élan de départ";
+      } else if (maxPct === b) {
+        dominantLabel = "Bloc B (" + b + " %)";
+        dominantText = textB || "Le fait présent / L'action concrète";
+      } else {
+        dominantLabel = "Bloc C (" + c + " %)";
+        dominantText = textC || "L'enrobage / Le besoin immédiat";
+      }
+    }
+
+    var badge = document.getElementById('conc-badge');
+    var title = document.getElementById('conc-title');
+    var text = document.getElementById('conc-text');
+    var domBox = document.getElementById('conc-dominant');
+    var card = document.getElementById('conclusion-box');
+
+    if (currentLevel === 1) {
+      badge.style.background = '#dc2626';
+      badge.textContent = '🛑 NIVEAU 1 — DISJONCTEUR ENCLENCHÉ';
+      card.style.borderColor = '#dc2626';
+      title.textContent = 'C’est bon, la crise est contenue. Tu peux te poser.';
+      text.innerHTML = 'Tu as extrait la panique de ta tête pour la poser sur des faits mesurables et une preuve de sécurité. <strong>Le tribunal mental est fermé : tu n’as plus rien à résoudre dans l’urgence maintenant.</strong> Respire et laisse redescendre la pression.';
+    } else if (currentLevel === 2) {
+      badge.style.background = '#d97706';
+      badge.textContent = '⚖️ NIVEAU 2 — TRI EFFECTUÉ';
+      card.style.borderColor = '#d97706';
+      title.textContent = 'Ok, maintenant tu dois faire un choix unique.';
+      text.innerHTML = 'Tes pourcentages ont parlé : tout ne peut pas être fait en même temps. <strong>Choisis uniquement l’action qui pèse le plus lourd aujourd’hui et laisse le reste en sécurité au second plan.</strong> Une seule chose à la fois.';
+    } else {
+      badge.style.background = '#059669';
+      badge.textContent = '🎯 NIVEAU 3 — ARBITRAGE CLAIR';
+      card.style.borderColor = '#059669';
+      title.textContent = 'Il faut décider entre l’un et l’autre : qu’est-ce qui est le plus important pour toi ?';
+      text.innerHTML = 'Regarde tes chiffres en face : la culpabilité est séparée de la réalité. <strong>Tranche maintenant en faveur de ce qui compte vraiment pour toi à l’instant T, puis assume ton choix sans regret.</strong>';
+    }
+
+    if (maxPct > 0) {
+      domBox.style.display = 'block';
+      domBox.innerHTML = '<strong>📊 Ton chiffre dominant : ' + dominantLabel + '</strong><br><em>« ' + escapeHtml(dominantText) + ' »</em>';
+    } else {
+      domBox.style.display = 'none';
+    }
+
+    card.style.display = 'block';
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function newLoop() {
+    if (confirm("Voulez-vous archiver cette séance avant d'ouvrir une nouvelle page vierge pour la demande suivante ?")) {
+      saveEntry(true);
+    } else {
+      clearForm(false);
+      document.getElementById('conclusion-box').style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function getCleanArchives() {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    var list = JSON.parse(raw);
+    var now = Date.now();
+    var maxAgeMs = MAX_DAYS * 24 * 60 * 60 * 1000;
+    var filtered = [];
+    for (var i = 0; i < list.length; i++) {
+      if ((now - list[i].timestamp) <= maxAgeMs) {
+        filtered.push(list[i]);
+      }
+    }
+    if (filtered.length > MAX_ITEMS) filtered = filtered.slice(0, MAX_ITEMS);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+    return filtered;
+  }
+
+  function updateArchiveCount() {
+    var list = getCleanArchives();
+    document.getElementById('arch-count').textContent = list.length;
+  }
+
+  function saveEntry(stayOnTool) {
+    var tas = document.getElementById('input-tas').value.trim();
+    var textA = document.getElementById('input-a').value.trim();
+    var textB = document.getElementById('input-b').value.trim();
+    var textC = document.getElementById('input-c').value.trim();
+    var sec = document.getElementById('input-security').value.trim();
+    var verrou = document.getElementById('input-verrou').value.trim();
+
+    if (!tas && !textA && !verrou) {
+      alert("Veuillez écrire au moins quelques mots dans le Tas Saturé ou un Bloc avant d'archiver.");
+      return;
+    }
+
+    var entry = {
+      id: Date.now(),
+      timestamp: Date.now(),
+      dateStr: new Date().toLocaleDateString('fr-CH', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      level: currentLevel,
+      tas: tas || "(Non renseigné)",
+      pctA: document.getElementById('pct-a').value || "0",
+      textA: textA || "-",
+      pctB: document.getElementById('pct-b').value || "0",
+      textB: textB || "-",
+      pctC: document.getElementById('pct-c').value || "0",
+      textC: textC || "-",
+      security: currentLevel === 1 ? (sec || "-") : "Non applicable",
+      verrou: verrou || "-"
+    };
+
+    var list = getCleanArchives();
+    list.unshift(entry);
+    if (list.length > MAX_ITEMS) list = list.slice(0, MAX_ITEMS);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+
+    updateArchiveCount();
+    clearForm(false);
+    document.getElementById('conclusion-box').style.display = 'none';
+
+    if (stayOnTool) {
+      alert("✅ Séance archivée ! Voici une nouvelle grille vierge pour votre demande suivante.");
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      alert("✅ Séance archivée en sécurité ! Vous pouvez maintenant vous poser.");
+      showTab('archives');
+    }
+  }
+
+  function clearForm(ask) {
+    if (ask === undefined) ask = true;
+    if (ask && !confirm("Effacer le texte en cours dans les cases ?")) return;
+    var ids = ['input-tas', 'pct-a', 'input-a', 'pct-b', 'input-b', 'pct-c', 'input-c', 'input-security', 'input-verrou'];
+    for (var i = 0; i < ids.length; i++) {
+      document.getElementById(ids[i]).value = '';
+    }
+    document.getElementById('conclusion-box').style.display = 'none';
+    updatePct();
+  }
+
+  function renderArchives() {
+    var list = getCleanArchives();
+    updateArchiveCount();
+    var container = document.getElementById('archives-list');
+    if (list.length === 0) {
+      container.innerHTML = '<p style="text-align:center; color:var(--muted); padding:20px 0;">Aucune archive enregistrée pour le moment.</p>';
+      return;
+    }
+
+    var lvlLabels = { 1: 'Niveau 1 : Panique', 2: 'Niveau 2 : Débordé', 3: 'Niveau 3 : Choix' };
+    var html = '';
+    for (var idx = 0; idx < list.length; idx++) {
+      var item = list[idx];
+      html += '<div class="archive-item">' +
+        '<div class="archive-header">' +
+          '<span class="tag tag-' + item.level + '">' + lvlLabels[item.level] + '</span>' +
+          '<span>' + item.dateStr + '</span>' +
+        '</div>' +
+        '<div class="archive-preview">' + escapeHtml(item.tas.substring(0, 90)) + (item.tas.length > 90 ? '...' : '') + '</div>' +
+        '<button type="button" class="btn-small" onclick="toggleDetails(' + idx + ')">👁️ Lire / Masquer les détails</button>' +
+        '<div id="det-' + idx + '" class="archive-details">' +
+          '<p><strong>⬛ Tas saturé :</strong> ' + escapeHtml(item.tas) + '</p>' +
+          '<p><strong>🟥 Bloc A (' + item.pctA + '%) :</strong> ' + escapeHtml(item.textA) + '</p>' +
+          '<p><strong>🟦 Bloc B (' + item.pctB + '%) :</strong> ' + escapeHtml(item.textB) + '</p>' +
+          '<p><strong>🟨 Bloc C (' + item.pctC + '%) :</strong> ' + escapeHtml(item.textC) + '</p>' +
+          (item.level === 1 ? '<p><strong>🛡️ Sécurité :</strong> ' + escapeHtml(item.security) + '</p>' : '') +
+          '<p><strong>🔒 Verrou :</strong> <em>' + escapeHtml(item.verrou) + '</em></p>' +
+        '</div>' +
+      '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function toggleDetails(idx) {
+    var el = document.getElementById('det-' + idx);
+    el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+  }
+
+  function hardReset() {
+    if (confirm("⚠️ ATTENTION : Voulez-vous vraiment supprimer DÉFINITIVEMENT toutes vos archives ? Cette action est irréversible.")) {
+      localStorage.removeItem(STORAGE_KEY);
+      renderArchives();
+      alert("🧹 Toutes les archives ont été effacées.");
+    }
+  }
+
+  function escapeHtml(text) {
+    var div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  selectLevel(1);
+  showTab('guide');
+  updateArchiveCount();
+</script>
+</body>
+</html>
