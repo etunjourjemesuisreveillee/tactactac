@@ -50,7 +50,8 @@
   .lvl-3 .badge { background: var(--green); }
 
   .matrix-box { border: 2px solid var(--primary); border-radius: 10px; padding: 14px; margin-bottom: 16px; background: #fff; }
-  .matrix-title { font-weight: 800; font-size: 0.95rem; text-transform: uppercase; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .matrix-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+  .matrix-title { font-weight: 800; font-size: 0.95rem; text-transform: uppercase; }
   .matrix-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
   
   textarea, input[type="text"], input[type="number"] {
@@ -58,6 +59,10 @@
   }
   textarea:focus, input:focus { outline: none; border-color: var(--accent); background: #fff; }
   ::placeholder { color: #94a3b8; font-style: italic; font-size: 0.88rem; }
+
+  .btn-mic { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; font-size: 0.8rem; font-weight: 700; border-radius: 20px; border: 1.5px solid var(--accent); background: #eff6ff; color: var(--accent); cursor: pointer; flex-shrink: 0; }
+  .btn-mic.listening { background: #dc2626; border-color: #dc2626; color: #fff; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.65; } 100% { opacity: 1; } }
 
   .bloc-card { border-left: 5px solid #ccc; padding-left: 12px; margin-bottom: 16px; }
   .bloc-a { border-left-color: #ef4444; }
@@ -73,75 +78,17 @@
   .security-box { border: 3px solid var(--primary); background: #f8fafc; }
   .verrou-box { border: 2px solid var(--green); background: #f0fdf4; }
 
+  .verdict-card { display: none; border: 3px solid var(--accent); background: #eff6ff; border-radius: 12px; padding: 18px; margin-top: 16px; box-shadow: 0 4px 12px rgba(37,99,235,0.15); }
+  .verdict-title { font-weight: 800; font-size: 1.05rem; color: var(--primary); margin-bottom: 8px; }
+  .verdict-text { font-size: 0.98rem; color: #1e3a8a; font-weight: 600; margin-bottom: 14px; line-height: 1.5; }
+  .verdict-actions { display: flex; flex-direction: column; gap: 8px; }
+
   .btn-action { width: 100%; padding: 15px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
-  .btn-cloture { background: var(--green); color: #fff; font-size: 1.05rem; box-shadow: 0 3px 8px rgba(5, 150, 105, 0.3); }
   .btn-save { background: var(--primary); color: #fff; }
+  .btn-verdict { background: var(--green); color: #fff; }
+  .btn-loop { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
   .btn-reset { background: #fee2e2; color: var(--red); border: 1px solid #fca5a5; margin-top: 16px; }
   .btn-small { padding: 8px 12px; font-size: 0.85rem; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
-
-  /* Carte de conclusion automatique (Bilan & Sas de sortie) */
-  .conclusion-card {
-    display: none;
-    border: 3px solid var(--primary);
-    border-radius: 14px;
-    padding: 20px;
-    margin-top: 20px;
-    margin-bottom: 20px;
-    background: #ffffff;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
-    animation: fadeIn 0.3s ease;
-  }
-  .conclusion-badge {
-    display: inline-block;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.78rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 10px;
-    color: #fff;
-  }
-  .conclusion-title {
-    font-size: 1.2rem;
-    font-weight: 800;
-    margin: 0 0 10px;
-    color: var(--primary);
-  }
-  .conclusion-text {
-    font-size: 0.96rem;
-    margin: 0 0 14px;
-    color: var(--text);
-  }
-  .dominant-highlight {
-    background: #f1f5f9;
-    border-left: 4px solid var(--accent);
-    padding: 10px 12px;
-    border-radius: 6px;
-    font-size: 0.9rem;
-    margin-bottom: 16px;
-  }
-  .loop-check {
-    border-top: 1px solid var(--border);
-    padding-top: 14px;
-    margin-top: 14px;
-  }
-  .loop-btns {
-    display: flex;
-    gap: 10px;
-    margin-top: 10px;
-  }
-  .loop-btns button {
-    flex: 1;
-    padding: 12px;
-    border-radius: 8px;
-    font-weight: 700;
-    cursor: pointer;
-    border: none;
-    font-size: 0.9rem;
-  }
-  .btn-done { background: var(--primary); color: #fff; }
-  .btn-loop { background: #e2e8f0; color: var(--text); }
 
   .archive-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; background: #fff; }
   .archive-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.82rem; color: var(--muted); }
@@ -166,7 +113,7 @@
 <nav>
   <button type="button" id="tab-guide" class="active" onclick="showTab('guide')">📖 Mode d'emploi</button>
   <button type="button" id="tab-outil" onclick="showTab('outil')">🎛️ Disjoncteur</button>
-  <button type="button" id="tab-archives" onclick="showTab('archives')">🗂️ Archives (<span id="arch-count">0</span>/10)</button>
+  <button type="button" id="tab-archives" onclick="showTab('archives')">🗂️ Archives (<span id="arch-count">0</span>/20)</button>
 </nav>
 
 <div class="container">
@@ -187,12 +134,13 @@
         <li><strong>Niveau 2 (Débordement / Trop-plein) :</strong> Emballement des projets, mille envies en même temps.</li>
         <li><strong>Niveau 3 (Arbitrage / Décision simple) :</strong> Choix du quotidien, hésitation ou plaisir à s'accorder.</li>
       </ul>
-      <p><strong>2. Remplissez les boîtes étape par étape :</strong></p>
+      <p><strong>2. Remplissez ou dictez les boîtes étape par étape :</strong></p>
       <ul style="padding-left: 18px; font-size: 0.92rem;">
+        <li>Utilisez le clavier ou appuyez sur <strong>🎤 Dicter</strong> pour parler directement dans chaque case.</li>
         <li><strong>Le Bloc Saturé (100 %) :</strong> Jetez en vrac ce qui vous étouffe pour le contenir.</li>
         <li><strong>Le Tranchage Factuel (Blocs A, B, C) :</strong> Découpez le tas en trois tiroirs étanches avec un pourcentage à l'instinct.</li>
         <li><strong>Le Cadre de Sécurité :</strong> (Uniquement en Niveau 1) Notez une preuve matérielle validée par la réalité.</li>
-        <li><strong>Le Verrou & le Verdict de Clôture :</strong> Appuyez sur <em>Entrée</em> ou sur le bouton de clôture pour recevoir votre verdict de sortie et couper la boucle mentale.</li>
+        <li><strong>Le Verrou de Souveraineté :</strong> Signez le retour au calme plat et appuyez sur <em>Entrée</em> pour recevoir votre verdict de clôture.</li>
       </ul>
     </div>
 
@@ -236,7 +184,10 @@
     </div>
 
     <div class="matrix-box">
-      <div class="matrix-title">⬛ 1. LE TAS SATURÉ (100 %) — CADRE DE CONFINEMENT</div>
+      <div class="matrix-header-row">
+        <div class="matrix-title">⬛ 1. LE TAS SATURÉ (100 %) — CONFINEMENT</div>
+        <button type="button" id="mic-input-tas" class="btn-mic" onclick="toggleDictation('input-tas')">🎤 Dicter</button>
+      </div>
       <div class="matrix-sub">Jetez ici en vrac ce qui vous étouffe à l'instant T. Règle stricte : on contient le problème ici.</div>
       <textarea id="input-tas" rows="3" placeholder=""></textarea>
     </div>
@@ -248,7 +199,10 @@
       <div id="pct-indicator" class="pct-total pct-warn">Total actuel : 0 % (objectif : 100 %)</div>
 
       <div class="bloc-card bloc-a">
-        <h3 id="title-a" style="color:#dc2626;">🟥 BLOC A</h3>
+        <div class="matrix-header-row">
+          <h3 id="title-a" style="color:#dc2626; margin:0;">🟥 BLOC A</h3>
+          <button type="button" id="mic-input-a" class="btn-mic" onclick="toggleDictation('input-a')">🎤 Dicter</button>
+        </div>
         <div id="desc-a" class="matrix-sub"></div>
         <div class="pct-row">
           <label>Poids :</label>
@@ -258,7 +212,10 @@
       </div>
 
       <div class="bloc-card bloc-b">
-        <h3 id="title-b" style="color:#2563eb;">🟦 BLOC B</h3>
+        <div class="matrix-header-row">
+          <h3 id="title-b" style="color:#2563eb; margin:0;">🟦 BLOC B</h3>
+          <button type="button" id="mic-input-b" class="btn-mic" onclick="toggleDictation('input-b')">🎤 Dicter</button>
+        </div>
         <div id="desc-b" class="matrix-sub"></div>
         <div class="pct-row">
           <label>Poids :</label>
@@ -268,7 +225,10 @@
       </div>
 
       <div class="bloc-card bloc-c">
-        <h3 id="title-c" style="color:#d97706;">🟨 BLOC C</h3>
+        <div class="matrix-header-row">
+          <h3 id="title-c" style="color:#d97706; margin:0;">🟨 BLOC C</h3>
+          <button type="button" id="mic-input-c" class="btn-mic" onclick="toggleDictation('input-c')">🎤 Dicter</button>
+        </div>
         <div id="desc-c" class="matrix-sub"></div>
         <div class="pct-row">
           <label>Poids :</label>
@@ -279,7 +239,10 @@
     </div>
 
     <div id="box-security" class="matrix-box security-box">
-      <div class="matrix-title">🛡️ 3. LE CADRE DE SÉCURITÉ</div>
+      <div class="matrix-header-row">
+        <div class="matrix-title">🛡️ 3. LE CADRE DE SÉCURITÉ</div>
+        <button type="button" id="mic-input-security" class="btn-mic" onclick="toggleDictation('input-security')">🎤 Dicter</button>
+      </div>
       <div id="desc-security" class="matrix-sub">Inscrivez une preuve matérielle ou une victoire déjà validée par la réalité, détruisant la terreur d'avoir mal agi.</div>
       <textarea id="input-security" rows="2" placeholder=""></textarea>
     </div>
@@ -288,32 +251,25 @@
     </div>
 
     <div class="matrix-box verrou-box">
-      <div class="matrix-title" style="color:var(--green);">🔒 4. LE VERROU DE SOUVERAINETÉ (FIN DE CRISE)</div>
-      <div class="matrix-sub">Écrivez votre phrase de clôture puis appuyez sur <strong>Entrée</strong> (ou cliquez sur le bouton vert ci-dessous) pour déclencher le verdict final.</div>
-      <textarea id="input-verrou" rows="2" placeholder="" onkeydown="checkEnterVerrou(event)"></textarea>
+      <div class="matrix-header-row">
+        <div class="matrix-title" style="color:var(--green);">🔒 4. LE VERROU DE SOUVERAINETÉ (FIN DE CRISE)</div>
+        <button type="button" id="mic-input-verrou" class="btn-mic" onclick="toggleDictation('input-verrou')">🎤 Dicter</button>
+      </div>
+      <div class="matrix-sub">Écrivez ou dictez votre phrase de clôture puis appuyez sur <strong>Entrée</strong> (ou le bouton vert ci-dessous).</div>
+      <textarea id="input-verrou" rows="2" placeholder="" onkeydown="checkEnter(event)"></textarea>
     </div>
 
-    <!-- Bouton de déclenchement de la finalité -->
-    <button type="button" class="btn-action btn-cloture" onclick="triggerConclusion()">⚡ CLÔTURER ET OBTENIR MON VERDICT DE SORTIE</button>
+    <button type="button" class="btn-action btn-verdict" onclick="triggerVerdict()">⚡ Valider et clôturer la pensée (Entrée)</button>
 
-    <!-- BOÎTE DE CONCLUSION AUTOMATIQUE (SAS DE DÉCOMPRESSION) -->
-    <div id="conclusion-box" class="conclusion-card">
-      <div id="conc-badge" class="conclusion-badge">VERDICT FINAL</div>
-      <h3 id="conc-title" class="conclusion-title"></h3>
-      <p id="conc-text" class="conclusion-text"></p>
-      <div id="conc-dominant" class="dominant-highlight"></div>
-
-      <div class="loop-check">
-        <strong>🔄 Contrôle anti-boucle mentale :</strong><br>
-        <span style="font-size:0.88rem; color:var(--muted);">Le disjoncteur a coupé le courant. Avez-vous une autre pensée qui tourne en boucle, ou est-ce terminé pour maintenant ?</span>
-        <div class="loop-btns">
-          <button type="button" class="btn-done" onclick="saveEntry()">✅ C'est bon, j'archive et je me pose</button>
-          <button type="button" class="btn-loop" onclick="newLoop()">🔁 J'ai une autre demande à traiter</button>
-        </div>
+    <div id="verdict-box" class="verdict-card">
+      <div class="verdict-title">🧭 VERDICT DE CLÔTURE — SAS DE SORTIE</div>
+      <div id="verdict-message" class="verdict-text"></div>
+      <div class="verdict-actions">
+        <button type="button" class="btn-action btn-save" onclick="saveAndClose(false)">✅ C'est bon, j'archive et je me pose</button>
+        <button type="button" class="btn-action btn-loop" onclick="saveAndClose(true)">🔁 J'archive et j'ai une autre demande à traiter</button>
       </div>
     </div>
 
-    <button type="button" class="btn-action btn-save" onclick="saveEntry()">💾 Archiver directement (Max 10 / 30 jours)</button>
     <button type="button" class="btn-action btn-reset" onclick="clearForm()">🧹 Vider les cases actuelles</button>
   </div>
 
@@ -321,7 +277,7 @@
     <div class="card">
       <h2>Mes Archives Sécurisées</h2>
       <p style="font-size: 0.85rem; color: var(--muted);">
-        Pour préserver votre mémoire et votre confidentialité, l'application conserve uniquement les <strong>10 derniers exemples</strong> et les supprime automatiquement après <strong>1 mois (30 jours)</strong>.
+        Pour préserver votre mémoire et votre confidentialité, l'application conserve uniquement les <strong>20 derniers exemples</strong> et les supprime automatiquement après <strong>1 mois (30 jours)</strong>.
       </p>
       <div id="archives-list"></div>
       <button type="button" class="btn-action btn-reset" onclick="hardReset()">⚠️ RESET TOTAL : Effacer toutes les archives maintenant</button>
@@ -336,8 +292,10 @@
 <script>
   var currentLevel = 1;
   var STORAGE_KEY = 'tactactac_archives_v1';
-  var MAX_ITEMS = 10;
+  var MAX_ITEMS = 20;
   var MAX_DAYS = 30;
+  var recognition = null;
+  var activeMicTarget = null;
 
   var templates = {
     1: {
@@ -384,6 +342,65 @@
     }
   };
 
+  function toggleDictation(targetId) {
+    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("La dictée vocale directe n'est pas supportée par ce navigateur. Utilisez simplement le petit micro intégré à votre clavier Android.");
+      return;
+    }
+
+    if (recognition && activeMicTarget) {
+      var prevTarget = activeMicTarget;
+      recognition.stop();
+      resetMicButtons();
+      if (prevTarget === targetId) return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.lang = 'fr-CH';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    activeMicTarget = targetId;
+    var btn = document.getElementById('mic-' + targetId);
+    if (btn) {
+      btn.classList.add('listening');
+      btn.textContent = '⏹️ Parlez...';
+    }
+
+    recognition.onresult = function(event) {
+      var transcript = event.results[0][0].transcript;
+      var field = document.getElementById(targetId);
+      if (field) {
+        var currentVal = field.value.trim();
+        var formatted = transcript.charAt(0).toUpperCase() + transcript.slice(1);
+        field.value = currentVal ? (currentVal + ' ' + formatted) : formatted;
+      }
+    };
+
+    recognition.onerror = function(event) {
+      resetMicButtons();
+      if (event.error === 'not-allowed') {
+        alert("Veuillez autoriser l'accès au micro dans les paramètres de votre navigateur pour utiliser la dictée vocale.");
+      }
+    };
+
+    recognition.onend = function() {
+      resetMicButtons();
+    };
+
+    recognition.start();
+  }
+
+  function resetMicButtons() {
+    var mics = document.querySelectorAll('.btn-mic');
+    for (var i = 0; i < mics.length; i++) {
+      mics[i].classList.remove('listening');
+      mics[i].textContent = '🎤 Dicter';
+    }
+    activeMicTarget = null;
+  }
+
   function showTab(tabName) {
     var secs = document.querySelectorAll('.section');
     for (var i = 0; i < secs.length; i++) {
@@ -422,6 +439,7 @@
     document.getElementById('input-c').placeholder = t.phC;
 
     document.getElementById('input-verrou').placeholder = t.phVerrou;
+    document.getElementById('verdict-box').style.display = 'none';
 
     if (lvl === 1) {
       document.getElementById('box-security').style.display = 'block';
@@ -432,7 +450,6 @@
       document.getElementById('box-security-skip').style.display = 'block';
     }
 
-    document.getElementById('conclusion-box').style.display = 'none';
     showTab('outil');
     window.scrollTo(0, 0);
   }
@@ -452,84 +469,40 @@
     }
   }
 
-  function checkEnterVerrou(event) {
+  function checkEnter(event) {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
-      triggerConclusion();
+      triggerVerdict();
     }
   }
 
-  function triggerConclusion() {
+  function triggerVerdict() {
     var a = parseInt(document.getElementById('pct-a').value) || 0;
     var b = parseInt(document.getElementById('pct-b').value) || 0;
     var c = parseInt(document.getElementById('pct-c').value) || 0;
 
-    var textA = document.getElementById('input-a').value.trim();
-    var textB = document.getElementById('input-b').value.trim();
-    var textC = document.getElementById('input-c').value.trim();
-
     var maxPct = Math.max(a, b, c);
     var dominantLabel = "";
-    var dominantText = "";
-
     if (maxPct > 0) {
-      if (maxPct === a) {
-        dominantLabel = "Bloc A (" + a + " %)";
-        dominantText = textA || "La mémoire / L'élan de départ";
-      } else if (maxPct === b) {
-        dominantLabel = "Bloc B (" + b + " %)";
-        dominantText = textB || "Le fait présent / L'action concrète";
-      } else {
-        dominantLabel = "Bloc C (" + c + " %)";
-        dominantText = textC || "L'enrobage / Le besoin immédiat";
-      }
+      if (maxPct === a) dominantLabel = "le Bloc A (" + a + " %)";
+      else if (maxPct === b) dominantLabel = "le Bloc B (" + b + " %)";
+      else dominantLabel = "le Bloc C (" + c + " %)";
     }
 
-    var badge = document.getElementById('conc-badge');
-    var title = document.getElementById('conc-title');
-    var text = document.getElementById('conc-text');
-    var domBox = document.getElementById('conc-dominant');
-    var card = document.getElementById('conclusion-box');
-
+    var msg = "";
     if (currentLevel === 1) {
-      badge.style.background = '#dc2626';
-      badge.textContent = '🛑 NIVEAU 1 — DISJONCTEUR ENCLENCHÉ';
-      card.style.borderColor = '#dc2626';
-      title.textContent = 'C’est bon, la crise est contenue. Tu peux te poser.';
-      text.innerHTML = 'Tu as extrait la panique de ta tête pour la poser sur des faits mesurables et une preuve de sécurité. <strong>Le tribunal mental est fermé : tu n’as plus rien à résoudre dans l’urgence maintenant.</strong> Respire et laisse redescendre la pression.';
+      msg = "C’est bon, la crise est contenue. Tu peux te poser. Le tribunal mental est fermé : tu n’as plus rien à résoudre dans l’urgence maintenant.";
+      if (dominantLabel) msg += " (Ton analyse montre que " + dominantLabel + " pèse le plus lourd : tout est posé noir sur blanc.)";
     } else if (currentLevel === 2) {
-      badge.style.background = '#d97706';
-      badge.textContent = '⚖️ NIVEAU 2 — TRI EFFECTUÉ';
-      card.style.borderColor = '#d97706';
-      title.textContent = 'Ok, maintenant tu dois faire un choix unique.';
-      text.innerHTML = 'Tes pourcentages ont parlé : tout ne peut pas être fait en même temps. <strong>Choisis uniquement l’action qui pèse le plus lourd aujourd’hui et laisse le reste en sécurité au second plan.</strong> Une seule chose à la fois.';
+      msg = "Ok, maintenant tu dois faire un choix unique. Tes pourcentages ont parlé : choisis uniquement l’action qui pèse le plus lourd aujourd’hui" + (dominantLabel ? " (" + dominantLabel + ")" : "") + " et laisse le reste en sécurité au second plan.";
     } else {
-      badge.style.background = '#059669';
-      badge.textContent = '🎯 NIVEAU 3 — ARBITRAGE CLAIR';
-      card.style.borderColor = '#059669';
-      title.textContent = 'Il faut décider entre l’un et l’autre : qu’est-ce qui est le plus important pour toi ?';
-      text.innerHTML = 'Regarde tes chiffres en face : la culpabilité est séparée de la réalité. <strong>Tranche maintenant en faveur de ce qui compte vraiment pour toi à l’instant T, puis assume ton choix sans regret.</strong>';
+      msg = "Il faut décider entre l’un et l’autre : qu’est-ce qui est le plus important pour toi ? Tranche maintenant en faveur de ce qui compte vraiment à l’instant T" + (dominantLabel ? " (" + dominantLabel + ")" : "") + ", puis assume ton choix sans regret.";
     }
 
-    if (maxPct > 0) {
-      domBox.style.display = 'block';
-      domBox.innerHTML = '<strong>📊 Ton chiffre dominant : ' + dominantLabel + '</strong><br><em>« ' + escapeHtml(dominantText) + ' »</em>';
-    } else {
-      domBox.style.display = 'none';
-    }
-
-    card.style.display = 'block';
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-
-  function newLoop() {
-    if (confirm("Voulez-vous archiver cette séance avant d'ouvrir une nouvelle page vierge pour la demande suivante ?")) {
-      saveEntry(true);
-    } else {
-      clearForm(false);
-      document.getElementById('conclusion-box').style.display = 'none';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    document.getElementById('verdict-message').textContent = msg;
+    var box = document.getElementById('verdict-box');
+    box.style.display = 'block';
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   function getCleanArchives() {
@@ -554,7 +527,7 @@
     document.getElementById('arch-count').textContent = list.length;
   }
 
-  function saveEntry(stayOnTool) {
+  function saveAndClose(startNew) {
     var tas = document.getElementById('input-tas').value.trim();
     var textA = document.getElementById('input-a').value.trim();
     var textB = document.getElementById('input-b').value.trim();
@@ -563,7 +536,7 @@
     var verrou = document.getElementById('input-verrou').value.trim();
 
     if (!tas && !textA && !verrou) {
-      alert("Veuillez écrire au moins quelques mots dans le Tas Saturé ou un Bloc avant d'archiver.");
+      alert("Veuillez écrire ou dicter au moins quelques mots dans le Tas Saturé ou un Bloc avant d'archiver.");
       return;
     }
 
@@ -590,13 +563,12 @@
 
     updateArchiveCount();
     clearForm(false);
-    document.getElementById('conclusion-box').style.display = 'none';
 
-    if (stayOnTool) {
-      alert("✅ Séance archivée ! Voici une nouvelle grille vierge pour votre demande suivante.");
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (startNew) {
+      alert("✅ Séance archivée ! Voici une grille vierge pour ta demande suivante.");
+      window.scrollTo(0, 0);
     } else {
-      alert("✅ Séance archivée en sécurité ! Vous pouvez maintenant vous poser.");
+      alert("✅ Séance archivée en sécurité ! Tu peux maintenant te poser.");
       showTab('archives');
     }
   }
@@ -608,7 +580,7 @@
     for (var i = 0; i < ids.length; i++) {
       document.getElementById(ids[i]).value = '';
     }
-    document.getElementById('conclusion-box').style.display = 'none';
+    document.getElementById('verdict-box').style.display = 'none';
     updatePct();
   }
 
